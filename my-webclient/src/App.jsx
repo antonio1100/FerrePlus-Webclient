@@ -1,12 +1,42 @@
 import { useState } from "react";
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
 
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [errorMessage, setErrorMessage] = useState('');
+  const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     console.log({ email, password });
+      try {
+         // Clear previous error messages
+            setErrorMessage('');
+      const response = await  axios.post(
+        "http://localhost:3300/auth/login",
+        { email, password }
+      );
+      console.log("var en front: response",response.data)
+      localStorage.setItem("token", response.data.token);
+      // guardar usuario
+      localStorage.setItem("user", JSON.stringify(response.data.user));
+      // If login successful, redirect to MainPage
+ 
+            if (response.status === 200) {
+                // navigate('/main');
+                alert("Bienvenido 🚀");
+            }
+      
+
+    } catch (err) {
+      console.log(err);
+      alert("Error en login");
+      
+            // If login failed, display error message
+            setErrorMessage('Your Username and\nPassword are incorrect.');
+    }
   };
 
   return (
